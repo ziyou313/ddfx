@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>点点繁星服务器群组</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0c0c2e 0%, #1a1a3e 100%);
+            color: #f0f0f0;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        
+        /* 星空背景效果 */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* 标题样式 */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .title {
+            font-size: 3.5rem;
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #48dbfb, #ff9ff3, #1dd1a1);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: gradient 5s ease infinite;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0a0ff;
+            margin-top: 10px;
+        }
+        
+        /* 内容布局 */
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        /* 公告区 */
+        .announcements {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .announcements h2 {
+            color: #48dbfb;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(72, 219, 251, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .announcements h2 i {
+            font-size: 1.5rem;
+        }
+        
+        .announcement-list {
+            min-height: 400px;
+        }
+        
+        .announcement-item {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #48dbfb;
+            transition: transform 0.3s ease;
+        }
+        
+        .announcement-item:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        
+        .announcement-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        
+        .announcement-title {
+            font-weight: bold;
+            color: #feca57;
+            font-size: 1.2rem;
+        }
+        
+        .announcement-date {
+            color: #a0a0ff;
+            font-size: 0.9rem;
+        }
+        
+        .announcement-content {
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        .announcement-media {
+            margin-top: 15px;
+            max-width: 100%;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .announcement-media img, .announcement-media video {
+            max-width: 100%;
+            border-radius: 8px;
+        }
+        
+        /* 管理员入口 */
+        .admin-panel {
+            width: 300px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .admin-panel h2 {
+            color: #ff9ff3;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(255, 159, 243, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .admin-panel h2 i {
+            font-size: 1.5rem;
+        }
+        
+        .login-form {
+            margin-top: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #a0a0ff;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #48dbfb;
+            box-shadow: 0 0 0 2px rgba(72, 219, 251, 0.2);
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border-radius: 8px;
+            border: none;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .login-btn {
+            background: linear-gradient(90deg, #ff6b6b, #ff9ff3);
+            color: white;
+            width: 100%;
+        }
+        
+        .login-btn:hover {
+            background: linear-gradient(90deg, #ff5252, #ff7bd5);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(255, 107, 107, 0.3);
+        }
+        
+        .logout-btn {
+            background: linear-gradient(90deg, #ff9f43, #ff6b6b);
+            color: white;
+            width: 100%;
+            margin-top: 15px;
+        }
+        
+        .logout-btn:hover {
+            background: linear-gradient(90deg, #ff8c2c, #ff5252);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(255, 107, 107, 0.3);
+        }
+        
+        .post-announcement-btn {
+            background: linear-gradient(90deg, #1dd1a1, #48dbfb);
+            color: white;
+            width: 100%;
+            margin-top: 15px;
+        }
+        
+        .post-announcement-btn:hover {
+            background: linear-gradient(90deg, #10ac84, #0abde3);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(29, 209, 161, 0.3);
+        }
+        
+        .admin-controls {
+            display: none;
+        }
+        
+        /* 模态框 */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: linear-gradient(135deg, #1a1a3e 0%, #0c0c2e 100%);
+            border-radius: 15px;
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid rgba(72, 219, 251, 0.3);
+        }
+        
+        .modal-header h2 {
+            color: #48dbfb;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: #ff6b6b;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            font-size: 1rem;
+            min-height: 120px;
+            resize: vertical;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #48dbfb;
+            box-shadow: 0 0 0 2px rgba(72, 219, 251, 0.2);
+        }
+        
+        .media-preview {
+            margin-top: 15px;
+            max-width: 100%;
+            display: none;
+        }
+        
+        .media-preview img, .media-preview video {
+            max-width: 100%;
+            border-radius: 8px;
+        }
+        
+        /* 提示信息 */
+        .message {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .error {
+            background: rgba(255, 107, 107, 0.2);
+            border-left: 4px solid #ff6b6b;
+            color: #ffb8b8;
+        }
+        
+        .success {
+            background: rgba(29, 209, 161, 0.2);
+            border-left: 4px solid #1dd1a1;
+            color: #a6ffec;
+        }
+        
+        .info {
+            background: rgba(72, 219, 251, 0.2);
+            border-left: 4px solid #48dbfb;
+            color: #b3ecff;
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            .admin-panel {
+                width: 100%;
+            }
+            
+            .title {
+                font-size: 2.5rem;
+            }
+        }
+        
+        /* 页脚 */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: #a0a0ff;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 星空背景 -->
+    <div class="stars" id="stars"></div>
+    
+    <div class="container">
+        <!-- 标题 -->
+        <header class="header">
+            <h1 class="title">点点繁星服务器群组</h1>
+            <p class="subtitle">连接你我，共创精彩 - 服务器公告与管理平台</p>
+        </header>
+        
+        <!-- 内容区域 -->
+        <div class="content">
+            <!-- 公告区 -->
+            <section class="announcements">
+                <h2><i class="fas fa-bullhorn"></i> 服务器公告</h2>
+                <div class="announcement-list" id="announcementList">
+                    <!-- 公告将动态加载到这里 -->
+                </div>
+            </section>
+            
+            <!-- 管理员入口 -->
+            <section class="admin-panel">
+                <h2><i class="fas fa-user-shield"></i> 管理员入口</h2>
+                
+                <!-- 登录表单 -->
+                <div class="login-form" id="loginForm">
+                    <div class="message error" id="loginError">账户或密码错误！</div>
+                    <div class="form-group">
+                        <label for="username"><i class="fas fa-user"></i> 管理员账户</label>
+                        <input type="text" id="username" placeholder="请输入管理员账户">
+                    </div>
+                    <div class="form-group">
+                        <label for="password"><i class="fas fa-lock"></i> 管理员密码</label>
+                        <input type="password" id="password" placeholder="请输入管理员密码">
+                    </div>
+                    <button class="btn login-btn" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i> 管理员登录
+                    </button>
+                </div>
+                
+                <!-- 管理员控制面板 -->
+                <div class="admin-controls" id="adminControls">
+                    <div class="message success" id="loginSuccess">管理员登录成功！</div>
+                    <button class="btn post-announcement-btn" id="openModalBtn">
+                        <i class="fas fa-plus-circle"></i> 发布新公告
+                    </button>
+                    <button class="btn logout-btn" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> 退出登录
+                    </button>
+                </div>
+            </section>
+        </div>
+        
+        <!-- 发布公告模态框 -->
+        <div class="modal" id="announcementModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2><i class="fas fa-edit"></i> 发布新公告</h2>
+                    <button class="close-modal" id="closeModalBtn">&times;</button>
+                </div>
+                
+                <div class="message info" id="formMessage">请填写公告内容，支持文字、图片和视频</div>
+                
+                <form id="announcementForm">
+                    <div class="form-group">
+                        <label for="announcementTitle">公告标题</label>
+                        <input type="text" id="announcementTitle" placeholder="请输入公告标题" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="announcementContent">公告内容</label>
+                        <textarea id="announcementContent" placeholder="请输入公告详细内容..." required></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group" style="flex: 1;">
+                            <label for="mediaType">媒体类型</label>
+                            <select id="mediaType" class="form-group input">
+                                <option value="none">无媒体文件</option>
+                                <option value="image">图片</option>
+                                <option value="video">视频</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group" style="flex: 2;">
+                            <label for="mediaUrl">媒体URL（可选）</label>
+                            <input type="text" id="mediaUrl" placeholder="请输入图片或视频链接">
+                        </div>
+                    </div>
+                    
+                    <div class="media-preview" id="mediaPreview">
+                        <!-- 媒体预览将显示在这里 -->
+                    </div>
+                    
+                    <button type="submit" class="btn post-announcement-btn">
+                        <i class="fas fa-paper-plane"></i> 发布公告
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 页脚 -->
+        <footer class="footer">
+            <p>点点繁星服务器群组 &copy; 2023 | 本页面仅限服务器成员使用</p>
+        </footer>
+    </div>
+
+    <script>
+        // 创建星空背景
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starsCount = 150;
+            
+            for (let i = 0; i < starsCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                
+                // 随机大小
+                const size = Math.random() * 3 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                
+                // 随机位置
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                
+                // 随机亮度
+                const opacity = Math.random() * 0.7 + 0.3;
+                star.style.opacity = opacity;
+                
+                // 随机动画
+                const duration = Math.random() * 10 + 5;
+                star.style.animation = `twinkle ${duration}s infinite alternate`;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        // 初始化公告数据
+        let announcements = [
+            {
+                id: 1,
+                title: "点点繁星服务器群组欢迎您",
+                content: "此网页为测试版本",
+                date: "2025-12-27",
+                mediaType: "none",
+                mediaUrl: ""
+            }
+                 ];
+        
+        // 管理员账户信息（不显示在登录界面）
+        const adminCredentials = {
+            username: "ddfx",
+            password: "12345"
+        };
+        
+        // 当前登录状态
+        let isAdminLoggedIn = false;
+        
+        // DOM元素
+        const loginForm = document.getElementById('loginForm');
+        const adminControls = document.getElementById('adminControls');
+        const loginError = document.getElementById('loginError');
+        const loginSuccess = document.getElementById('loginSuccess');
+        const announcementList = document.getElementById('announcementList');
+        const announcementModal = document.getElementById('announcementModal');
+        const announcementForm = document.getElementById('announcementForm');
+        const mediaTypeSelect = document.getElementById('mediaType');
+        const mediaUrlInput = document.getElementById('mediaUrl');
+        const mediaPreview = document.getElementById('mediaPreview');
+        const formMessage = document.getElementById('formMessage');
+        
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            createStars();
+            renderAnnouncements();
+            
+            // 登录按钮事件
+            document.getElementById('loginBtn').addEventListener('click', handleLogin);
+            
+            // 退出登录按钮事件
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+            
+            // 打开公告模态框按钮事件
+            document.getElementById('openModalBtn').addEventListener('click', function() {
+                announcementModal.style.display = 'flex';
+            });
+            
+            // 关闭公告模态框按钮事件
+            document.getElementById('closeModalBtn').addEventListener('click', function() {
+                announcementModal.style.display = 'none';
+                resetAnnouncementForm();
+            });
+            
+            // 点击模态框外部关闭
+            announcementModal.addEventListener('click', function(e) {
+                if (e.target === announcementModal) {
+                    announcementModal.style.display = 'none';
+                    resetAnnouncementForm();
+                }
+            });
+            
+            // 媒体类型变化事件
+            mediaTypeSelect.addEventListener('change', function() {
+                updateMediaPreview();
+            });
+            
+            // 媒体URL输入事件
+            mediaUrlInput.addEventListener('input', function() {
+                updateMediaPreview();
+            });
+            
+            // 公告表单提交事件
+            announcementForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                postAnnouncement();
+            });
+            
+            // 密码输入框回车登录
+            document.getElementById('password').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    handleLogin();
+                }
+            });
+        });
+        
+        // 处理登录
+        function handleLogin() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username === adminCredentials.username && password === adminCredentials.password) {
+                // 登录成功
+                isAdminLoggedIn = true;
+                loginForm.style.display = 'none';
+                adminControls.style.display = 'block';
+                loginError.style.display = 'none';
+                loginSuccess.style.display = 'block';
+                
+                // 清空输入框
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+                
+                // 显示成功消息3秒后隐藏
+                setTimeout(() => {
+                    loginSuccess.style.display = 'none';
+                }, 3000);
+            } else {
+                // 登录失败
+                loginError.style.display = 'block';
+                document.getElementById('password').value = '';
+                
+                // 显示错误消息3秒后隐藏
+                setTimeout(() => {
+                    loginError.style.display = 'none';
+                }, 3000);
+            }
+        }
+        
+        // 处理退出登录
+        function handleLogout() {
+            isAdminLoggedIn = false;
+            loginForm.style.display = 'block';
+            adminControls.style.display = 'none';
+        }
+        
+        // 渲染公告列表
+        function renderAnnouncements() {
+            announcementList.innerHTML = '';
+            
+            if (announcements.length === 0) {
+                announcementList.innerHTML = '<div class="announcement-item"><div class="announcement-content">暂无公告</div></div>';
+                return;
+            }
+            
+            // 按日期排序，最新的在前面
+            announcements.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            announcements.forEach(announcement => {
+                const announcementElement = document.createElement('div');
+                announcementElement.className = 'announcement-item';
+                
+                let mediaHtml = '';
+                if (announcement.mediaType === 'image' && announcement.mediaUrl) {
+                    mediaHtml = `
+                        <div class="announcement-media">
+                            <img src="${announcement.mediaUrl}" alt="公告图片">
+                        </div>
+                    `;
+                } else if (announcement.mediaType === 'video' && announcement.mediaUrl) {
+                    mediaHtml = `
+                        <div class="announcement-media">
+                            <video controls>
+                                <source src="${announcement.mediaUrl}" type="video/mp4">
+                                您的浏览器不支持视频播放
+                            </video>
+                        </div>
+                    `;
+                }
+                
+                announcementElement.innerHTML = `
+                    <div class="announcement-header">
+                        <div class="announcement-title">${announcement.title}</div>
+                        <div class="announcement-date">${announcement.date}</div>
+                    </div>
+                    <div class="announcement-content">${announcement.content}</div>
+                    ${mediaHtml}
+                `;
+                
+                announcementList.appendChild(announcementElement);
+            });
+        }
+        
+        // 更新媒体预览
+        function updateMediaPreview() {
+            const mediaType = mediaTypeSelect.value;
+            const mediaUrl = mediaUrlInput.value.trim();
+            
+            mediaPreview.innerHTML = '';
+            mediaPreview.style.display = 'none';
+            
+            if (mediaType === 'none' || !mediaUrl) {
+                return;
+            }
+            
+            mediaPreview.style.display = 'block';
+            
+            if (mediaType === 'image') {
+                mediaPreview.innerHTML = `<img src="${mediaUrl}" alt="图片预览" onerror="this.onerror=null; this.parentElement.innerHTML='<p style=\'color:#ff6b6b; padding:10px;\'>图片加载失败，请检查URL</p>';" style="max-width:100%; border-radius:8px;">`;
+            } else if (mediaType === 'video') {
+                mediaPreview.innerHTML = `
+                    <video controls style="max-width:100%; border-radius:8px;">
+                        <source src="${mediaUrl}" type="video/mp4">
+                        您的浏览器不支持视频播放
+                    </video>
+                    <p style="color:#a0a0ff; margin-top:8px; font-size:0.9rem;">视频预览（如果无法播放，请检查URL）</p>
+                `;
+            }
+        }
+        
+        // 发布公告
+        function postAnnouncement() {
+            if (!isAdminLoggedIn) {
+                formMessage.textContent = "您需要先登录管理员账户才能发布公告！";
+                formMessage.className = "message error";
+                formMessage.style.display = 'block';
+                return;
+            }
+            
+            const title = document.getElementById('announcementTitle').value.trim();
+            const content = document.getElementById('announcementContent').value.trim();
+            const mediaType = document.getElementById('mediaType').value;
+            const mediaUrl = document.getElementById('mediaUrl').value.trim();
+            
+            if (!title || !content) {
+                formMessage.textContent = "请填写公告标题和内容！";
+                formMessage.className = "message error";
+                formMessage.style.display = 'block';
+                return;
+            }
+            
+            // 创建新公告
+            const newAnnouncement = {
+                id: announcements.length + 1,
+                title: title,
+                content: content,
+                date: new Date().toISOString().split('T')[0], // 当前日期
+                mediaType: mediaType,
+                mediaUrl: mediaUrl
+            };
+            
+            // 添加到公告列表
+            announcements.unshift(newAnnouncement);
+            
+            // 重新渲染公告列表
+            renderAnnouncements();
+            
+            // 显示成功消息
+            formMessage.textContent = "公告发布成功！";
+            formMessage.className = "message success";
+            formMessage.style.display = 'block';
+            
+            // 重置表单并关闭模态框
+            setTimeout(() => {
+                announcementModal.style.display = 'none';
+                resetAnnouncementForm();
+                formMessage.style.display = 'none';
+            }, 1500);
+        }
+        
+        // 重置公告表单
+        function resetAnnouncementForm() {
+            document.getElementById('announcementTitle').value = '';
+            document.getElementById('announcementContent').value = '';
+            document.getElementById('mediaType').value = 'none';
+            document.getElementById('mediaUrl').value = '';
+            mediaPreview.innerHTML = '';
+            mediaPreview.style.display = 'none';
+            formMessage.style.display = 'none';
+        }
+        
+        // 添加一些CSS动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes twinkle {
+                0% { opacity: 0.3; }
+                100% { opacity: 1; }
+            }
+            
+            .fade-in {
+                animation: fadeIn 0.5s ease;
+            }
+            
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(20px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
